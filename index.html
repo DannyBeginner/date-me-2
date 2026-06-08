@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Date Planner ❤️</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Segoe UI,sans-serif}
+body{background:linear-gradient(135deg,#111827,#1f2937);color:white;overflow-x:hidden}
+.page{display:none;min-height:100vh;padding:24px;justify-content:center;align-items:center;text-align:center}
+.page.active{display:flex}
+.card{width:min(95%,760px);background:rgba(255,255,255,.08);backdrop-filter:blur(10px);padding:30px;border-radius:24px;border:1px solid rgba(255,255,255,.15)}
+h1{margin-bottom:18px}
+button{border:none;padding:14px 24px;border-radius:14px;cursor:pointer;font-weight:700}
+.primary{background:#ec4899;color:#fff}
+.no-btn{position:fixed;background:#374151;color:white;z-index:1000}
+.food-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.food-option{background:#1f2937;padding:14px;border-radius:14px;cursor:pointer;border:2px solid transparent}
+.food-option span{font-size:2rem;display:block}
+.selected{border-color:#ec4899;background:#3b0764}
+input[type=date],select{width:100%;padding:14px;border-radius:12px;border:none;margin-bottom:14px}
+.summary{text-align:left;line-height:1.8;background:rgba(255,255,255,.06);padding:18px;border-radius:14px}
+.heart{position:fixed;bottom:-50px;pointer-events:none;opacity:.5;animation:floatUp linear forwards}
+@keyframes floatUp{to{transform:translateY(-120vh)}}
+#typewriter{min-height:120px;font-size:1.2rem;line-height:1.8}
+</style>
+</head>
+<body>
+
+<div class="page active" id="page1">
+<div class="card">
+<h1>Will you go on a date with me? ❤️</h1><br>
+<button class="primary" onclick="goPage(2)">Yes ❤️</button>
+<button class="no-btn" id="noBtn">No 😤</button>
+</div></div>
+
+<div class="page" id="page2">
+<div class="card">
+<h1>YOU SAID YES???</h1>
+<div id="typewriter"></div><br>
+<button class="primary" onclick="goPage(3)">okay okay >></button>
+</div></div>
+
+<div class="page" id="page3">
+<div class="card">
+<h1>So... when are you available?</h1>
+<input type="date" id="dateInput">
+<select id="timeSelect">
+<option value="5:00 PM - we eating with the retirees">5:00 PM - we eating with the retirees</option>
+<option value="6:00 PM - this is the right answer tbh" selected>6:00 PM - this is the right answer tbh</option>
+<option value="7:00 PM - you're making me hungry already">7:00 PM - you're making me hungry already</option>
+<option value="8:00 PM - we eating supper">8:00 PM - we eating supper</option>
+<option value="9:00 PM - I just took my meds. So... late night fun fun. Hehe">9:00 PM - I just took my meds. So... late night fun fun. Hehe</option>
+</select>
+<button class="primary" onclick="nextFood()">okay next</button>
+</div></div>
+
+<div class="page" id="page4">
+<div class="card">
+<h1>what are we feeling to eat?</h1>
+<p>(you can pick more than one btw)</p><br>
+<div class="food-grid">
+<div class="food-option" onclick="toggleFood(this,'Burger')"><span>🍔</span>Burger</div>
+<div class="food-option" onclick="toggleFood(this,'Steak')"><span>🥩</span>Steak</div>
+<div class="food-option" onclick="toggleFood(this,'Sushi')"><span>🍣</span>Sushi</div>
+<div class="food-option" onclick="toggleFood(this,'Pizza')"><span>🍕</span>Pizza</div>
+<div class="food-option" onclick="toggleFood(this,'Ramen')"><span>🍜</span>Ramen</div>
+<div class="food-option" onclick="toggleFood(this,'BBQ')"><span>🍖</span>BBQ</div>
+</div><br>
+<button class="primary" onclick="finish()">It's decided >></button>
+</div></div>
+
+<div class="page" id="page5">
+<div class="card">
+<h1>❤️ It's a Date ❤️</h1>
+<div id="summary" class="summary"></div><br>
+<button class="primary" onclick="copyPlan()">Copy plan and text me 📋</button>
+</div></div>
+
+<script>
+let foods=[];
+let selectedTime='';
+
+const noBtn=document.getElementById('noBtn');
+function moveNo(){
+  noBtn.style.left=Math.random()*(window.innerWidth-180)+'px';
+  noBtn.style.top=Math.random()*(window.innerHeight-80)+'px';
+}
+moveNo();
+
+document.addEventListener('mousemove',e=>{
+  const r=noBtn.getBoundingClientRect();
+  const d=Math.hypot(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2));
+  if(d<150){
+    moveNo();
+    const msgs=["Nice try 😏","Wrong answer 🚫","Access denied 🔒","YES only ❤️","Not an option 🤨"];
+    noBtn.textContent=msgs[Math.floor(Math.random()*msgs.length)];
+  }
+});
+
+function goPage(n){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page'+n).classList.add('active');
+  if(n===2){confetti();typeWriter();}
+  if(n===5){confetti();}
+}
+
+function typeWriter(){
+  const lines=["okay playing it cool.","playing it cool.","I need to calm down."];
+  let i=0;
+  document.getElementById('typewriter').innerHTML='';
+  (function run(){
+    if(i<lines.length){
+      document.getElementById('typewriter').innerHTML+=lines[i]+'<br>';
+      i++; setTimeout(run,700);
+    }
+  })();
+}
+
+function nextFood(){
+  const selectedDate=document.getElementById('dateInput').value;
+  if(!selectedDate){alert('Pick a date first');return;}
+  selectedTime=document.getElementById('timeSelect').value;
+  goPage(4);
+}
+
+function toggleFood(el,f){
+  el.classList.toggle('selected');
+  foods.includes(f) ? foods=foods.filter(x=>x!==f) : foods.push(f);
+}
+
+function finish(){
+  if(foods.length===0){alert('Pick at least one food');return;}
+  const selectedDate=document.getElementById('dateInput').value;
+  window.plan=`❤️ DATE CONFIRMED ❤️\n\n📅 ${selectedDate}\n⏰ ${selectedTime}\n🍽️ ${foods.join(', ')}\n\nLooking forward to seeing you ❤️`;
+  document.getElementById('summary').innerHTML=window.plan.replace(/\n/g,'<br>');
+  goPage(5);
+}
+
+function copyPlan(){
+  navigator.clipboard.writeText(window.plan);
+  alert('Copied! Now text him 😎');
+}
+
+function confetti(){
+  for(let i=0;i<100;i++){
+    const d=document.createElement('div');
+    d.style.cssText='position:fixed;width:8px;height:8px;background:hsl('+Math.random()*360+',100%,70%);left:50%;top:50%;border-radius:50%';
+    document.body.appendChild(d);
+    const x=(Math.random()-.5)*1000,y=(Math.random()-.5)*1000;
+    d.animate([{transform:'translate(0,0)'},{transform:`translate(${x}px,${y}px)`}],{duration:1800});
+    setTimeout(()=>d.remove(),1900);
+  }
+}
+
+setInterval(()=>{
+  const h=document.createElement('div');
+  h.className='heart';
+  h.textContent='❤️';
+  h.style.left=Math.random()*100+'vw';
+  h.style.fontSize=(15+Math.random()*20)+'px';
+  h.style.animationDuration=(6+Math.random()*6)+'s';
+  document.body.appendChild(h);
+  setTimeout(()=>h.remove(),12000);
+},400);
+
+document.getElementById('dateInput').min=new Date().toISOString().split('T')[0];
+</script>
+</body>
+</html>
